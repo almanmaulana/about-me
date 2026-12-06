@@ -886,10 +886,9 @@ document.addEventListener("DOMContentLoaded", () => {
         );
 
         const gmailURL =
-            `https://mail.google.com/mail/?view=cm&fs=1&to=${recipient}&su=${subject}&body=${body}`;
+        `https://mail.google.com/mail/u/0/?view=cm&fs=1&to=${encodeURIComponent(recipient)}&su=${subject}&body=${body}`;
 
-        window.open(gmailURL, "_blank");
-
-    });
+    window.open(gmailURL, "_blank");
+        });
 
 });
