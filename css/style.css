@@ -1318,18 +1318,14 @@ body,
 
 @media (max-width: 720px) {
 
-    .header {
-        top: 10px;
+   .header {
+    top: 10px;
+    width: 85%;
+    min-height: 62px;
+    padding: 0 17px;
 
-        width: 94%;
-        min-height: 62px;
-
-        padding: 0 17px;
-    }
-        /* POSISI TOMBOL MOBILE */
-    .header {
-        justify-content: flex-end;
-        gap: 10px;
+    justify-content: flex-end;
+    gap: 10px;
     }
 
     .logo {
