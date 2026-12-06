@@ -1066,3 +1066,154 @@ document.addEventListener("DOMContentLoaded", async () => {
     await loadComments();
 
 });
+
+
+/* =========================================
+   CERTIFICATE CAROUSEL CONTROLS
+========================================= */
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    const carousels = document.querySelectorAll(".certificates-carousel");
+
+    carousels.forEach((carousel) => {
+
+        const container = carousel.querySelector(".certificates-container");
+        const prevButton = carousel.querySelector(".certificate-prev");
+        const nextButton = carousel.querySelector(".certificate-next");
+
+        if (!container || !prevButton || !nextButton) return;
+
+        // Update kondisi tombol
+        function updateArrows() {
+
+            // Abaikan jika panel sedang tersembunyi
+            if (container.clientWidth === 0) return;
+
+            prevButton.disabled = container.scrollLeft <= 2;
+
+            nextButton.disabled =
+                container.scrollLeft + container.clientWidth >=
+                container.scrollWidth - 2;
+        }
+
+        // Geser satu card setiap tombol ditekan
+        function getScrollAmount() {
+
+            const card = container.querySelector(".certificate-card");
+
+            if (!card) return container.clientWidth;
+
+            const gap = parseFloat(getComputedStyle(container).gap) || 0;
+
+            return card.getBoundingClientRect().width + gap;
+        }
+
+        // Tombol berikutnya
+        nextButton.addEventListener("click", () => {
+
+            container.scrollBy({
+                left: getScrollAmount(),
+                behavior: "smooth"
+            });
+
+        });
+
+        // Tombol sebelumnya
+        prevButton.addEventListener("click", () => {
+
+            container.scrollBy({
+                left: -getScrollAmount(),
+                behavior: "smooth"
+            });
+
+        });
+
+        // Perbarui kondisi tombol saat scrolling
+        container.addEventListener("scroll", updateArrows);
+
+        // Perbarui ketika ukuran layar berubah
+        window.addEventListener("resize", updateArrows);
+
+        // Perbarui ketika panel sertifikat dibuka
+        const panel = carousel.closest(".portfolio-panel");
+
+        if (panel) {
+            const observer = new MutationObserver(updateArrows);
+
+            observer.observe(panel, {
+                attributes: true,
+                attributeFilter: ["hidden"]
+            });
+        }
+
+        updateArrows();
+
+    });
+
+});
+
+
+/* =========================================
+   CERTIFICATE LIGHTBOX FUNCTION
+========================================= */
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    const lightbox = document.getElementById("certificate-lightbox");
+    const lightboxImage = document.getElementById("lightbox-image");
+    const closeButton = document.getElementById("lightbox-close");
+
+    const certificateLinks = document.querySelectorAll(".certificate-details");
+
+    if (!lightbox || !lightboxImage || !closeButton) return;
+
+    // OPEN LIGHTBOX
+    certificateLinks.forEach((link) => {
+
+        link.addEventListener("click", (event) => {
+
+            event.preventDefault();
+
+            lightboxImage.src = link.href;
+            lightbox.classList.add("active");
+
+            document.body.style.overflow = "hidden";
+
+        });
+
+    });
+
+    // CLOSE LIGHTBOX
+    function closeLightbox() {
+
+        lightbox.classList.remove("active");
+
+        lightboxImage.src = "";
+
+        document.body.style.overflow = "";
+
+    }
+
+    // CLOSE BUTTON (X)
+    closeButton.addEventListener("click", closeLightbox);
+
+    // CLOSE WHEN CLICKING OUTSIDE IMAGE
+    lightbox.addEventListener("click", (event) => {
+
+        if (event.target === lightbox) {
+            closeLightbox();
+        }
+
+    });
+
+    // CLOSE WITH ESC KEY
+    document.addEventListener("keydown", (event) => {
+
+        if (event.key === "Escape" && lightbox.classList.contains("active")) {
+            closeLightbox();
+        }
+
+    });
+
+});
