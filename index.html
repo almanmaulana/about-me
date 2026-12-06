@@ -728,26 +728,26 @@
                     </div>
                 </div>
 
-                <form class="contact-form">
+                <form class="contact-form" id="contact-form" >
                     <label for="contact-name">Nama</label>
                     <div class="contact-input-wrap">
                         <span>♙</span>
-                        <input id="contact-name" name="name" type="text" placeholder="Nama Anda">
+                        <input id="contact-name" name="name" type="text" placeholder="Nama Anda" required>
                     </div>
 
                     <label for="contact-email">Email</label>
                     <div class="contact-input-wrap">
                         <span>✉</span>
-                        <input id="contact-email" name="email" type="email" placeholder="Email Anda">
+                        <input id="contact-email" name="email" type="email" placeholder="Email Anda" required>
                     </div>
 
                     <label for="contact-message">Pesan</label>
                     <div class="contact-input-wrap contact-textarea-wrap">
                         <span>▤</span>
-                        <textarea id="contact-message" name="message" rows="5" placeholder="Pesan Anda"></textarea>
+                        <textarea id="contact-message" name="message" rows="5" placeholder="Pesan Anda" required></textarea>
                     </div>
 
-                    <button class="contact-submit-btn" type="button">
+                    <button class="contact-submit-btn" type="submit">
                         <span>➤</span> Kirim Pesan
                     </button>
                 </form>

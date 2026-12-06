@@ -849,3 +849,47 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
 });
+
+/* =========================================
+   CONTACT FORM - SEND VIA EMAIL
+========================================= */
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    const contactForm = document.getElementById("contact-form");
+
+    if (!contactForm) return;
+
+    contactForm.addEventListener("submit", (event) => {
+
+        event.preventDefault();
+
+        const name = document.getElementById("contact-name").value.trim();
+        const email = document.getElementById("contact-email").value.trim();
+        const message = document.getElementById("contact-message").value.trim();
+
+        if (!name || !email || !message) {
+            alert("Mohon lengkapi semua kolom terlebih dahulu.");
+            return;
+        }
+
+        const recipient = "almanmaulana321@gmail.com";
+
+        const subject = encodeURIComponent(
+            "Pesan dari Website Portfolio Alman"
+        );
+
+        const body = encodeURIComponent(
+            `Nama: ${name}\n` +
+            `Email: ${email}\n\n` +
+            `Pesan:\n${message}`
+        );
+
+        const gmailURL =
+            `https://mail.google.com/mail/?view=cm&fs=1&to=${recipient}&su=${subject}&body=${body}`;
+
+        window.open(gmailURL, "_blank");
+
+    });
+
+});
