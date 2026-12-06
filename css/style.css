@@ -1090,15 +1090,15 @@ body,
 
 .about-photo.intro-start.intro-done.is-active .photo-main {
     -webkit-mask-image: radial-gradient(
-        circle 50px at var(--mask-x) var(--mask-y),
-        transparent 0 20px,
-        black 50px
+        circle 70px at var(--mask-x) var(--mask-y),
+        transparent 0 30px,
+        black 70px
     );
 
     mask-image: radial-gradient(
-        circle 50px at var(--mask-x) var(--mask-y),
-        transparent 0 20px,
-        black 50px
+        circle 70px at var(--mask-x) var(--mask-y),
+        transparent 0 30px,
+        black 70px
     );
 }
 
