@@ -1,0 +1,851 @@
+/* =========================================
+   ALMAN PORTFOLIO
+   JAVASCRIPT INTERACTIONS
+========================================= */
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    /* =====================================
+       THEME TOGGLE - DARK & LIGHT MODE
+    ===================================== */
+
+    const themeToggle = document.getElementById("theme-toggle");
+    const themeIcon = document.querySelector(".theme-icon");
+
+    // Mengambil tema yang tersimpan
+    const savedTheme = localStorage.getItem("portfolio-theme");
+
+    // Tema default adalah dark
+    let currentTheme = savedTheme || "dark";
+
+    // Fungsi untuk menerapkan tema
+    function applyTheme(theme) {
+
+        document.documentElement.setAttribute("data-theme", theme);
+
+        if (theme === "light") {
+
+            if (themeIcon) {
+                themeIcon.textContent = "☾";
+            }
+
+            if (themeToggle) {
+                themeToggle.setAttribute(
+                    "aria-label",
+                    "Aktifkan Dark Mode"
+                );
+            }
+
+        } else {
+
+            if (themeIcon) {
+                themeIcon.textContent = "☀";
+            }
+
+            if (themeToggle) {
+                themeToggle.setAttribute(
+                    "aria-label",
+                    "Aktifkan Light Mode"
+                );
+            }
+
+        }
+
+        localStorage.setItem("portfolio-theme", theme);
+
+    }
+
+    // Terapkan tema saat halaman dibuka
+    applyTheme(currentTheme);
+
+    // Tombol pergantian tema
+    if (themeToggle) {
+
+        themeToggle.addEventListener("click", () => {
+
+            currentTheme =
+                currentTheme === "dark" ? "light" : "dark";
+
+            applyTheme(currentTheme);
+
+        });
+
+    }
+
+
+
+/* =====================================
+   PORTFOLIO TABS INTERACTION
+===================================== */
+
+const portfolioTabs = document.querySelectorAll(".portfolio-tab");
+const portfolioPanels = document.querySelectorAll(".portfolio-panel");
+
+portfolioTabs.forEach((tab) => {
+
+    tab.addEventListener("click", () => {
+
+        const targetTab = tab.dataset.tab;
+
+        // Menghapus status aktif semua tombol
+        portfolioTabs.forEach((item) => {
+
+            item.classList.remove("active");
+
+            item.setAttribute("aria-selected", "false");
+
+        });
+
+        // Menonaktifkan semua panel
+        portfolioPanels.forEach((panel) => {
+
+            panel.classList.remove("active");
+            panel.hidden = true;
+
+        });
+
+        // Mengaktifkan tombol yang dipilih
+        tab.classList.add("active");
+
+        tab.setAttribute("aria-selected", "true");
+
+        // Menampilkan panel yang dipilih
+        const activePanel = document.querySelector(
+            `.portfolio-panel[data-panel="${targetTab}"]`
+        );
+
+        if (activePanel) {
+
+            activePanel.hidden = false;
+
+            activePanel.classList.add("active");
+
+        }
+
+    });
+
+});
+    /* =====================================
+       1. ELEMENT SELECTORS
+    ===================================== */
+
+    const menuToggle = document.getElementById("menu-toggle");
+    const navbar = document.getElementById("navbar");
+
+    const navLinks = document.querySelectorAll(".nav-link");
+
+    const typingText = document.getElementById("typing-text");
+
+    const progressBar = document.getElementById("scroll-progress");
+
+    const currentYear = document.getElementById("current-year");
+
+
+    /* =====================================
+       2. AUTOMATIC FOOTER YEAR
+    ===================================== */
+
+    if (currentYear) {
+        currentYear.textContent = new Date().getFullYear();
+    }
+
+
+    /* =====================================
+       3. MOBILE NAVIGATION
+    ===================================== */
+
+    if (menuToggle && navbar) {
+
+        menuToggle.addEventListener("click", () => {
+
+            navbar.classList.toggle("open");
+
+            const isOpen = navbar.classList.contains("open");
+
+            menuToggle.setAttribute(
+                "aria-expanded",
+                String(isOpen)
+            );
+
+        });
+
+        // Tutup menu setelah memilih navigasi
+
+        navLinks.forEach((link) => {
+
+            link.addEventListener("click", () => {
+
+                navbar.classList.remove("open");
+
+                menuToggle.setAttribute(
+                    "aria-expanded",
+                    "false"
+                );
+
+            });
+
+        });
+
+        // Tutup menu jika pengguna klik di luar navbar
+
+        document.addEventListener("click", (event) => {
+
+            if (
+                !navbar.contains(event.target) &&
+                !menuToggle.contains(event.target)
+            ) {
+
+                navbar.classList.remove("open");
+
+                menuToggle.setAttribute(
+                    "aria-expanded",
+                    "false"
+                );
+
+            }
+
+        });
+
+    }
+
+
+    /* =====================================
+       4. TYPING TEXT ANIMATION
+    ===================================== */
+
+    if (typingText) {
+
+        const words = [
+            "Technology",
+            "Creativity",
+            "New Experiences",
+            "Self Development"
+        ];
+
+        let wordIndex = 0;
+        let charIndex = 0;
+
+        let isDeleting = false;
+
+        function typeEffect() {
+
+            const currentWord = words[wordIndex];
+
+            if (isDeleting) {
+
+                charIndex--;
+
+            } else {
+
+                charIndex++;
+
+            }
+
+            typingText.textContent = currentWord.substring(
+                0,
+                charIndex
+            );
+
+            let speed = isDeleting ? 45 : 90;
+
+            // Jika satu kata sudah selesai diketik
+
+            if (!isDeleting && charIndex === currentWord.length) {
+
+                isDeleting = true;
+
+                speed = 1300;
+
+            }
+
+            // Jika satu kata sudah selesai dihapus
+
+            else if (isDeleting && charIndex === 0) {
+
+                isDeleting = false;
+
+                wordIndex = (wordIndex + 1) % words.length;
+
+                speed = 350;
+
+            }
+
+            setTimeout(typeEffect, speed);
+
+        }
+
+        typeEffect();
+
+    }
+
+
+    /* =====================================
+       5. SCROLL REVEAL ANIMATION
+    ===================================== */
+
+    const revealElements = document.querySelectorAll(
+        ".section-heading, .home-content, .home-image, .about-content"
+    );
+
+    if ("IntersectionObserver" in window) {
+
+        const revealObserver = new IntersectionObserver(
+            (entries, observer) => {
+
+                entries.forEach((entry) => {
+
+                    if (entry.isIntersecting) {
+
+                        entry.target.classList.add("show");
+
+                        observer.unobserve(entry.target);
+
+                    }
+
+                });
+
+            },
+            {
+                threshold: 0.15
+            }
+        );
+
+        revealElements.forEach((element) => {
+
+            element.classList.add("reveal");
+
+            revealObserver.observe(element);
+
+        });
+
+    } else {
+
+        revealElements.forEach((element) => {
+
+            element.classList.add("show");
+
+        });
+
+    }
+
+
+    /* =====================================
+       6. SCROLL PROGRESS BAR
+    ===================================== */
+
+    function updateProgress() {
+
+        const scrollTop = window.scrollY;
+
+        const documentHeight =
+            document.documentElement.scrollHeight -
+            window.innerHeight;
+
+        const progress = documentHeight > 0
+            ? (scrollTop / documentHeight) * 100
+            : 0;
+
+        if (progressBar) {
+
+            progressBar.style.width = progress + "%";
+
+        }
+
+    }
+
+    window.addEventListener(
+        "scroll",
+        updateProgress,
+        { passive: true }
+    );
+
+    updateProgress();
+
+
+    /* =====================================
+       7. ACTIVE NAVIGATION ON SCROLL
+    ===================================== */
+
+    const sections = document.querySelectorAll(
+        "main section[id]"
+    );
+
+    function updateActiveNavigation() {
+
+        let currentSection = "home";
+
+        sections.forEach((section) => {
+
+            const sectionTop = section.offsetTop;
+
+            if (window.scrollY >= sectionTop - 180) {
+
+                currentSection = section.getAttribute("id");
+
+            }
+
+        });
+
+        navLinks.forEach((link) => {
+
+            link.classList.remove("active");
+
+            if (
+                link.getAttribute("href") ===
+                "#" + currentSection
+            ) {
+
+                link.classList.add("active");
+
+            }
+
+        });
+
+    }
+
+    window.addEventListener(
+        "scroll",
+        updateActiveNavigation,
+        { passive: true }
+    );
+
+    updateActiveNavigation();
+
+
+    /* =====================================
+       8. PARTICLE BACKGROUND ANIMATION
+       FLOATING WHITE LIGHT PARTICLES
+    ===================================== */
+
+    const canvas = document.getElementById("particle-canvas");
+    const ctx = canvas?.getContext("2d");
+
+    if (canvas && ctx) {
+
+        let particles = [];
+        let canvasWidth = 0;
+        let canvasHeight = 0;
+
+        const particleCount = Math.min(
+            35,
+            Math.floor(window.innerWidth / 35)
+        );
+
+        function resizeCanvas() {
+
+            const pixelRatio = Math.min(
+                window.devicePixelRatio || 1,
+                2
+            );
+
+            canvasWidth = window.innerWidth;
+            canvasHeight = window.innerHeight;
+
+            canvas.width = canvasWidth * pixelRatio;
+            canvas.height = canvasHeight * pixelRatio;
+
+            canvas.style.width = canvasWidth + "px";
+            canvas.style.height = canvasHeight + "px";
+
+            ctx.setTransform(
+                pixelRatio,
+                0,
+                0,
+                pixelRatio,
+                0,
+                0
+            );
+
+            createParticles();
+        }
+
+
+        // Membuat titik cahaya
+
+        function createParticles() {
+
+            particles = [];
+
+            for (let i = 0; i < particleCount; i++) {
+
+                particles.push({
+
+                    x: Math.random() * canvasWidth,
+                    y: Math.random() * canvasHeight,
+
+                    // Ukuran titik lebih terlihat
+                    radius: Math.random() * 1.5 + 0.8,
+
+                    // Gerakan melayang lebih terlihat
+                    speedX: (Math.random() - 0.5) * 0.7,
+                    speedY: (Math.random() - 0.5) * 0.7,
+
+                    // Cahaya lebih terang
+                    opacity: Math.random() * 0.45 + 0.45,
+
+                    // Efek berkelap-kelip
+                    twinkleSpeed: Math.random() * 0.012 + 0.004,
+                    twinkleOffset: Math.random() * Math.PI * 2
+
+                });
+
+            }
+
+        }
+
+
+        // Animasi titik cahaya
+
+        function drawParticles() {
+
+            ctx.clearRect(
+                0,
+                0,
+                canvasWidth,
+                canvasHeight
+            );
+
+            particles.forEach((particle) => {
+
+                // Gerakan melayang
+                particle.x += particle.speedX;
+                particle.y += particle.speedY;
+
+                // Cahaya muncul kembali jika keluar layar
+                if (particle.x < -10) particle.x = canvasWidth + 10;
+                if (particle.x > canvasWidth + 10) particle.x = -10;
+
+                if (particle.y < -10) particle.y = canvasHeight + 10;
+                if (particle.y > canvasHeight + 10) particle.y = -10;
+
+                // Efek cahaya yang perlahan berdenyut
+                particle.twinkleOffset += particle.twinkleSpeed;
+
+                const glowOpacity =
+                    particle.opacity *
+                    (0.65 + Math.sin(particle.twinkleOffset) * 0.35);
+
+                // Warna cahaya menyesuaikan tema
+                const isLightMode =
+                    document.documentElement.getAttribute("data-theme") === "light";
+
+                const particleColor = isLightMode
+                    ? "80, 100, 130"
+                    : "255, 255, 255";
+
+                // Cahaya putih
+                ctx.beginPath();
+
+                ctx.arc(
+                    particle.x,
+                    particle.y,
+                    particle.radius,
+                    0,
+                    Math.PI * 2
+                );
+
+                ctx.fillStyle =
+                    `rgba(${particleColor}, ${glowOpacity})`;
+
+                ctx.shadowBlur = 12;
+
+                ctx.shadowColor =
+                    `rgba(${particleColor}, 0.9)`;
+
+                ctx.fill();
+
+            });
+
+            ctx.shadowBlur = 0;
+
+            requestAnimationFrame(drawParticles);
+        }
+
+        resizeCanvas();
+
+        window.addEventListener("resize", resizeCanvas);
+
+        drawParticles();
+
+    }
+
+
+    /* =====================================
+       ABOUT PHOTO - CURSOR MASK REVEAL
+    ===================================== */
+
+    const aboutPhoto = document.getElementById("about-photo");
+    const aboutSection = document.getElementById("about");
+
+    if (aboutPhoto) {
+
+        // Mengatur posisi efek cursor
+        function moveReveal(x, y) {
+
+            const rect = aboutPhoto.getBoundingClientRect();
+
+            const posX = x - rect.left;
+            const posY = y - rect.top;
+
+            aboutPhoto.style.setProperty(
+                "--mask-x",
+                `${posX}px`
+            );
+
+            aboutPhoto.style.setProperty(
+                "--mask-y",
+                `${posY}px`
+            );
+
+        }
+
+        // Komputer / laptop
+        aboutPhoto.addEventListener("pointerenter", (event) => {
+
+            if (
+                event.pointerType !== "touch" &&
+                aboutPhoto.classList.contains("intro-done")
+            ) {
+
+                aboutPhoto.classList.add("is-active");
+
+                moveReveal(event.clientX, event.clientY);
+
+            }
+
+        });
+
+        aboutPhoto.addEventListener("pointermove", (event) => {
+
+            if (
+                event.pointerType !== "touch" &&
+                aboutPhoto.classList.contains("is-active")
+            ) {
+
+                moveReveal(event.clientX, event.clientY);
+
+            }
+
+        });
+
+        aboutPhoto.addEventListener("pointerleave", (event) => {
+
+            if (event.pointerType !== "touch") {
+
+                aboutPhoto.classList.remove("is-active");
+
+            }
+
+        });
+
+        // HP / layar sentuh
+        aboutPhoto.addEventListener("pointerdown", (event) => {
+
+            if (
+                event.pointerType === "touch" &&
+                aboutPhoto.classList.contains("intro-done")
+            ) {
+
+                aboutPhoto.classList.add("is-active");
+
+                moveReveal(event.clientX, event.clientY);
+
+            }
+
+        });
+
+        aboutPhoto.addEventListener("pointerup", (event) => {
+
+            if (event.pointerType === "touch") {
+
+                aboutPhoto.classList.remove("is-active");
+
+            }
+
+        });
+
+        aboutPhoto.addEventListener("pointercancel", () => {
+
+            aboutPhoto.classList.remove("is-active");
+
+        });
+
+    }
+
+
+    /* =====================================
+       ABOUT INTRO - BATMAN TO ALMAN
+       HANYA BERJALAN SATU KALI
+    ===================================== */
+
+    if (
+        aboutPhoto &&
+        aboutSection &&
+        "IntersectionObserver" in window
+    ) {
+
+        const introObserver = new IntersectionObserver(
+            (entries, observer) => {
+
+                entries.forEach((entry) => {
+
+                    if (entry.isIntersecting) {
+
+                        const batman = aboutPhoto.querySelector(
+                            ".photo-hover"
+                        );
+
+                        if (!batman) return;
+
+                        // Menunggu animasi intro selesai
+                        const finishIntro = (event) => {
+
+                            if (event.propertyName === "opacity") {
+
+                                aboutPhoto.classList.add("intro-done");
+
+                                batman.removeEventListener(
+                                    "transitionend",
+                                    finishIntro
+                                );
+
+                            }
+
+                        };
+
+                        batman.addEventListener(
+                            "transitionend",
+                            finishIntro
+                        );
+
+                        // Memulai animasi Batman menjadi Alman
+                        aboutPhoto.classList.add("intro-start");
+
+                        // Intro hanya berjalan satu kali
+                        observer.unobserve(aboutSection);
+
+                    }
+
+                });
+
+            },
+            {
+                threshold: 0.15
+            }
+        );
+
+        introObserver.observe(aboutSection);
+
+    }
+
+
+    /* =====================================
+       PORTFOLIO COUNTERS - AUTO COUNT
+    ===================================== */
+
+    function updatePortfolioCounters() {
+
+        const counterTargets = [
+
+            {
+                selector: ".projects-container .project-card",
+                counterId: "project-count"
+            },
+
+            {
+                selector: ".certificates-container .certificate-card",
+                counterId: "certificate-count"
+            },
+
+            {
+                selector: ".awards-container .award-card",
+                counterId: "award-count"
+            }
+
+        ];
+
+        counterTargets.forEach(({ selector, counterId }) => {
+
+            const counter = document.getElementById(counterId);
+
+            if (!counter) return;
+
+            const total = document.querySelectorAll(selector).length;
+
+            counter.textContent = total.toString().padStart(2, "0");
+
+        });
+
+    }
+
+    updatePortfolioCounters();
+
+
+    /* =====================================
+       9. CONSOLE MESSAGE
+    ===================================== */
+
+    console.log(
+        "%c Welcome to Alman Portfolio! ",
+        "background: #5ce1e6; color: #070910; padding: 8px; font-weight: bold;"
+    );
+
+});
+
+
+/* =========================================
+   FAVORITE MUSIC INTERACTION
+========================================= */
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    const audio = document.getElementById("favorite-audio");
+    const button = document.getElementById("favorite-play");
+    const track = document.querySelector(".favorite-track");
+    const status = document.getElementById("track-status");
+
+    if (!audio || !button || !track || !status) return;
+
+    button.addEventListener("click", async () => {
+
+        if (audio.paused) {
+
+            try {
+                await audio.play();
+
+                track.classList.add("playing");
+                button.textContent = "Ⅱ";
+                button.setAttribute("aria-label", "Pause music");
+                status.textContent = "Now playing";
+
+            } catch (error) {
+
+                status.textContent = "Unable to play music";
+                console.warn("Audio playback failed:", error);
+
+            }
+
+        } else {
+
+            audio.pause();
+
+            track.classList.remove("playing");
+            button.textContent = "▶";
+            button.setAttribute("aria-label", "Play music");
+            status.textContent = "Paused";
+
+        }
+
+    });
+
+    audio.addEventListener("ended", () => {
+        track.classList.remove("playing");
+        button.textContent = "▶";
+        status.textContent = "Finished";
+    });
+
+    audio.addEventListener("error", () => {
+        status.textContent = "Music file not found";
+    });
+
+});
