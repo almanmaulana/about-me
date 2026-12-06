@@ -668,7 +668,7 @@ const revealElements = document.querySelectorAll(`
 
       
  
-        // HP / LAYAR SENTUH
+       // HP / LAYAR SENTUH
         aboutPhoto.addEventListener("pointerdown", (event) => {
 
             if (
@@ -677,8 +677,6 @@ const revealElements = document.querySelectorAll(`
             ) {
 
                 aboutPhoto.classList.add("is-active");
-
-                aboutPhoto.setPointerCapture(event.pointerId);
 
                 moveReveal(event.clientX, event.clientY);
 
