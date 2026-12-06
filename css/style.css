@@ -1009,6 +1009,7 @@ body,
     margin: auto;
     overflow: hidden;
     cursor: crosshair;
+    touch-action: none;
 
     /* Posisi awal area yang dibuka */
     --mask-x: 50%;

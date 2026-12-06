@@ -667,7 +667,8 @@ const revealElements = document.querySelectorAll(`
         });
 
       
-        // HP / layar sentuh
+ 
+        // HP / LAYAR SENTUH
         aboutPhoto.addEventListener("pointerdown", (event) => {
 
             if (
@@ -676,6 +677,8 @@ const revealElements = document.querySelectorAll(`
             ) {
 
                 aboutPhoto.classList.add("is-active");
+
+                aboutPhoto.setPointerCapture(event.pointerId);
 
                 moveReveal(event.clientX, event.clientY);
 
@@ -699,9 +702,7 @@ const revealElements = document.querySelectorAll(`
         aboutPhoto.addEventListener("pointerup", (event) => {
 
             if (event.pointerType === "touch") {
-
                 aboutPhoto.classList.remove("is-active");
-
             }
 
         });
@@ -711,6 +712,7 @@ const revealElements = document.querySelectorAll(`
             aboutPhoto.classList.remove("is-active");
 
         });
+
 
     }
 
