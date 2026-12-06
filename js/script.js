@@ -283,9 +283,37 @@ portfolioTabs.forEach((tab) => {
        5. SCROLL REVEAL ANIMATION
     ===================================== */
 
-    const revealElements = document.querySelectorAll(
-        ".section-heading, .home-content, .home-image, .about-content"
-    );
+    
+const revealElements = document.querySelectorAll(`
+    .section-heading,
+    .home-content,
+    .home-image,
+    .about-content,
+
+    /* EDUCATION & EXPERIENCE */
+    .education-card,
+    .experience-card,
+
+    /* ABOUT */
+    .about-stats .stat-card,
+
+    /* FAVORITE MUSIC */
+    .music-intro,
+    .music-showcase,
+
+    /* PORTFOLIO */
+    .portfolio-tabs,
+    .portfolio-panel,
+    .project-card,
+    .certificate-card,
+    .award-card,
+
+    /* CONTACT */
+    .contact-left-column,
+    .contact-right-column,
+    .contact-card,
+    .comments-card
+`);
 
     if ("IntersectionObserver" in window) {
 
