@@ -892,3 +892,149 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
 });
+
+
+
+/* =========================================
+   COMMENTS - SUPABASE DATABASE
+========================================= */
+
+document.addEventListener("DOMContentLoaded", async () => {
+
+    const commentForm = document.getElementById("comment-form");
+    const commentList = document.getElementById("comment-list");
+    const commentCount = document.getElementById("comment-count");
+
+    if (!commentForm || !commentList || !commentCount) return;
+
+    // SUPABASE CONFIGURATION
+    const SUPABASE_URL = "https://srhrcuvxrjdmfmgiuyfj.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_hgLFYafT2XImd9PBA8GzxQ_aoWcMTP0";
+    const supabaseClient = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+    );
+
+    // LOAD COMMENTS
+    async function loadComments() {
+
+        commentList.textContent = "Memuat komentar...";
+
+        const { data, error } = await supabaseClient
+            .from("comments")
+            .select("*")
+            .order("created_at", { ascending: false });
+
+        if (error) {
+            console.error("Gagal mengambil komentar:", error);
+            commentList.textContent = "Komentar gagal dimuat.";
+            return;
+        }
+
+        commentList.replaceChildren();
+        commentCount.textContent = data.length;
+
+        if (data.length === 0) {
+            commentList.classList.add("comment-empty-state");
+            commentList.textContent = "komentarnya dong 😁";
+            return;
+        }
+
+        commentList.classList.remove("comment-empty-state");
+
+        data.forEach((item) => {
+
+            const commentItem = document.createElement("div");
+            commentItem.className = "comment-item";
+
+            const commentBody = document.createElement("div");
+            commentBody.className = "comment-body";
+
+            const commentMeta = document.createElement("div");
+            commentMeta.className = "comment-meta";
+
+            const name = document.createElement("strong");
+            name.textContent = item.name;
+
+            const time = document.createElement("time");
+            time.textContent = new Date(item.created_at).toLocaleString("id-ID", {
+                dateStyle: "medium",
+                timeStyle: "short"
+            });
+
+            const message = document.createElement("p");
+            message.textContent = item.comment;
+
+            commentMeta.append(name, time);
+            commentBody.append(commentMeta, message);
+            commentItem.append(commentBody);
+
+            commentList.append(commentItem);
+
+        });
+
+    }
+
+   
+    // SUBMIT COMMENT
+    let isSubmitting = false;
+
+    commentForm.addEventListener("submit", async (event) => {
+
+        event.preventDefault();
+
+        // Mencegah pengiriman berulang
+        if (isSubmitting) return;
+
+        isSubmitting = true;
+
+        const nameInput = document.getElementById("comment-name");
+        const commentInput = document.getElementById("comment-text");
+        const submitButton = commentForm.querySelector("button[type='submit']");
+
+        const name = nameInput.value.trim();
+        const comment = commentInput.value.trim();
+
+        if (!name || !comment) {
+            alert("Nama dan komentar harus diisi!");
+            isSubmitting = false;
+            return;
+        }
+
+        submitButton.disabled = true;
+        submitButton.textContent = "Mengirim...";
+
+        try {
+
+            const { error } = await supabaseClient
+                .from("comments")
+                .insert([{ name, comment }]);
+
+            if (error) {
+                console.error("Gagal mengirim komentar:", error);
+                alert("Komentar gagal dikirim. Silakan coba lagi.");
+                return;
+            }
+
+            commentForm.reset();
+            await loadComments();
+
+        } catch (error) {
+
+            console.error(error);
+            alert("Terjadi kesalahan saat mengirim komentar.");
+
+        } finally {
+
+            isSubmitting = false;
+            submitButton.disabled = false;
+            submitButton.innerHTML = "<span>➤</span> Kirim Komentar";
+
+        }
+
+    });
+
+    // INITIAL LOAD
+    await loadComments();
+
+});

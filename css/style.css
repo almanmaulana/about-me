@@ -3724,3 +3724,47 @@ h6 {
     }
 
 }
+
+
+/* =========================================
+   COMMENTS - EMPTY STATE
+========================================= */
+
+.comment-empty-state {
+    color: var(--text-secondary, #999);
+    font-size: 13px;
+    font-weight: 400;
+    text-align: center;
+    padding: 25px 10px;
+    opacity: 0.8;
+}
+
+/* =========================================
+   COMMENTS - SCROLL AREA
+========================================= */
+
+.comment-list {
+    max-height: 350px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 10px;
+    overscroll-behavior: contain;
+}
+
+/* Scrollbar */
+.comment-list::-webkit-scrollbar {
+    width: 5px;
+}
+
+.comment-list::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.comment-list::-webkit-scrollbar-thumb {
+    background: rgba(128, 128, 128, 0.4);
+    border-radius: 10px;
+}
+
+.comment-list::-webkit-scrollbar-thumb:hover {
+    background: rgba(128, 128, 128, 0.7);
+}

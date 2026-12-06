@@ -20,8 +20,11 @@
     <!-- CSS -->
     <link rel="stylesheet" href="css/style.css">
 
+    <!-- superbase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
     <!-- JavaScript -->
-    <script src="js/script.js" defer></script>
+    <script src="js/script.js"></script>
 </head>
 
 <body>
@@ -874,71 +877,53 @@
 
                 </div>
 
-                <!-- RIGHT: COMMENTS -->
-                <article class="contact-card comments-card">
+  
+<!-- RIGHT: COMMENTS -->
+<article class="contact-card comments-card">
 
-                    <div class="comments-title">
-                        <span class="comments-title-icon">▢</span>
-                        <h3>Komentar <span>(1)</span></h3>
-                    </div>
+    <div class="comments-title">
+        <span class="comments-title-icon">▢</span>
+        <h3>Komentar (<span id="comment-count">0</span>)</h3>
+    </div>
 
-                    <form class="comment-form">
+    <form class="comment-form" id="comment-form">
 
-                        <label for="comment-name">Nama</label>
-                        <input id="comment-name"
-                            name="comment-name"
-                            type="text"
-                            placeholder="Masukkan nama kamu">
+        <label for="comment-name">Nama</label>
+        <input
+            id="comment-name"
+            name="name"
+            type="text"
+            placeholder="Masukkan nama kamu"
+            maxlength="50"
+            required
+        >
 
-                        <label for="comment-text">Komentar</label>
-                        <textarea id="comment-text"
-                                name="comment"
-                                rows="6"
-                                placeholder="Tulis komentar kamu di sini..."></textarea>
+        <label for="comment-text">Komentar</label>
+        <textarea
+            id="comment-text"
+            name="comment"
+            rows="6"
+            placeholder="Tulis komentar kamu di sini..."
+            maxlength="1000"
+            required
+        ></textarea>
 
-                        <label for="comment-photo">Foto Profil (opsional)</label>
+        <button
+            class="contact-submit-btn comment-submit-btn"
+            type="submit"
+        >
+            <span>➤</span> Kirim Komentar
+        </button>
 
-                        <label class="comment-upload" for="comment-photo">
-                            <span>▧</span> Pilih Foto Profil
-                        </label>
+    </form>
 
-                        <input class="comment-file-input"
-                            id="comment-photo"
-                            name="photo"
-                            type="file"
-                            accept="image/*">
+    <!-- COMMENT LIST -->
+    <div class="comment-list" id="comment-list">
+        <!-- Komentar akan ditampilkan secara otomatis melalui JavaScript -->
+    </div>
 
-                        <small class="upload-hint">
-                            Ukuran file maksimal 5 MB
-                        </small>
+</article>
 
-                        <button class="contact-submit-btn comment-submit-btn" type="button">
-                            <span>➤</span> Kirim Komentar
-                        </button>
-
-                    </form>
-
-                    <!-- COMMENT LIST -->
-                    <div class="comment-list">
-                        <div class="comment-item">
-
-                            <div class="comment-avatar">A</div>
-
-                            <div class="comment-body">
-                                <div class="comment-meta">
-                                    <strong>Alman Maulana</strong>
-                                    <time>Baru saja</time>
-                                </div>
-
-                                <p>
-                                    Halo! Terima kasih sudah berkunjung ke website portfolio saya 👋
-                                </p>
-                            </div>
-
-                        </div>
-                    </div>
-
-                </article>
 
             </div>
         </section>
