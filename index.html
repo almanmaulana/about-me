@@ -47,6 +47,19 @@
 
 <body>
 
+    <!-- LOADING SCREEN -->
+<div class="loading-screen" id="loading-screen">
+    <div class="loading-content">
+        <div class="loading-percentage" id="loading-percentage">
+            000%
+        </div>
+
+        <div class="loading-line">
+            <div class="loading-progress" id="loading-progress"></div>
+        </div>
+    </div>
+</div>
+
     <!-- Background Effects -->
     <div class="background-effects">
         <div class="glow glow-one"></div>
@@ -116,7 +129,7 @@
                 <h1>
                     Hello, I'm
                     <span class="gradient-text">
-                        Alman Maulana Nurdin
+                        Just a Soul with Big Dreams
                     </span>
                 </h1>
 
@@ -147,40 +160,35 @@
             </div>
 
 
-            <!-- Profile Card -->
+  
+ 
+                <!--  PROFILE -->
+                <div class="home-image">
 
-            <div class="home-image">
+                    <div class="home-profile">
 
-                <div class="profile-card">
+                        <img
+                            src="image/interaksi/l.png"
+                            alt="Alman Maulana Nurdin"
+                            class="home-profile-photo"
+                        >
 
-                    <div class="profile-card-header">
-                        <span>PROFILE CARD</span>
-                        <span class="online-status">ONLINE</span>
-                    </div>
+                        <div class="profile-info">
 
-                    <div class="profile-image">
+                            <div class="profile-name-container">
+                                <h2 id="profile-typing-name"></h2>
+                                <span class="profile-name-cursor"></span>
+                            </div>
 
-                        <!-- Foto profil akan ditambahkan nanti -->
+                            <span>"you can as long as you beliave"</span>
 
-                        <div class="profile-placeholder">
-                            A<span>.</span>
                         </div>
-
-                    </div>
-
-                    <div class="profile-info">
-
-                        <p>INTRODUCING</p>
-
-                        <h2>Alman Maulana Nurdin</h2>
-
-                        <span>Personal Portfolio</span>
 
                     </div>
 
                 </div>
 
-            </div>
+
 
         </section>
 
@@ -1182,19 +1190,29 @@
          FOOTER
     ================================== -->
 
+ 
     <footer class="footer">
 
+        <!-- COPYRIGHT -->
         <p>
             © <span id="current-year"></span>
-            Alman Maulana Nurdin.
-            All Rights Reserved.
+            Alman Maulana Nurdin. All Rights Reserved.
         </p>
 
+        <!-- LIKE -->
+        <button class="footer-like" id="footer-like" type="button">
+            <span class="like-icon">♡</span>
+            <span>Like</span>
+            <span class="like-count" id="like-count">0</span>
+        </button>
+
+        <!-- BACK TO TOP -->
         <a href="#home">
             Back to Top ↑
         </a>
 
     </footer>
+
 
     
 

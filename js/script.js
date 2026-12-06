@@ -140,7 +140,7 @@ portfolioTabs.forEach((tab) => {
 
     const currentYear = document.getElementById("current-year");
 
-
+    
     /* =====================================
        2. AUTOMATIC FOOTER YEAR
     ===================================== */
@@ -957,6 +957,131 @@ document.addEventListener("DOMContentLoaded", async () => {
         SUPABASE_KEY
     );
 
+    // FOOTER LIKE ELEMENTS
+    const footerLike = document.getElementById("footer-like");
+    const likeCount = document.getElementById("like-count");
+    const likeIcon = footerLike?.querySelector(".like-icon");
+
+// =========================================
+// FOOTER LIKE SYSTEM
+// =========================================
+
+async function initializeLikeSystem() {
+
+    if (!footerLike || !likeCount || !likeIcon) return;
+
+    // Ambil sesi pengunjung
+    let { data: sessionData, error: sessionError } =
+        await supabaseClient.auth.getSession();
+
+    if (sessionError) {
+        console.error("Gagal mengambil sesi:", sessionError);
+        return;
+    }
+
+    let user = sessionData.session?.user;
+
+    // Login anonim jika belum memiliki sesi
+    if (!user) {
+        const { data, error } =
+            await supabaseClient.auth.signInAnonymously();
+
+        if (error) {
+            console.error("Login anonim gagal:", error);
+            return;
+        }
+
+        user = data.user;
+    }
+
+    // Perbarui tampilan Like
+    async function refreshLike() {
+
+        const { count, error: countError } =
+            await supabaseClient
+                .from("likes")
+                .select("*", { count: "exact", head: true });
+
+        if (countError) {
+            console.error("Gagal mengambil jumlah Like:", countError);
+            return;
+        }
+
+        const { data: myLike, error: likeError } =
+            await supabaseClient
+                .from("likes")
+                .select("id")
+                .eq("user_id", user.id)
+                .maybeSingle();
+
+        if (likeError) {
+            console.error("Gagal memeriksa Like:", likeError);
+            return;
+        }
+
+        const isLiked = !!myLike;
+
+        likeCount.textContent = count ?? 0;
+        likeIcon.textContent = isLiked ? "♥" : "♡";
+
+        footerLike.classList.toggle("is-liked", isLiked);
+        footerLike.setAttribute("aria-pressed", String(isLiked));
+    }
+
+    // Tombol Like / Unlike
+    footerLike.addEventListener("click", async () => {
+
+        footerLike.disabled = true;
+
+        const { data: existingLike, error: checkError } =
+            await supabaseClient
+                .from("likes")
+                .select("id")
+                .eq("user_id", user.id)
+                .maybeSingle();
+
+        if (checkError) {
+            console.error("Gagal memeriksa Like:", checkError);
+            footerLike.disabled = false;
+            return;
+        }
+
+        let error;
+
+        if (existingLike) {
+
+            const result = await supabaseClient
+                .from("likes")
+                .delete()
+                .eq("user_id", user.id);
+
+            error = result.error;
+
+        } else {
+
+            const result = await supabaseClient
+                .from("likes")
+                .insert({ user_id: user.id });
+
+            error = result.error;
+        }
+
+        if (error) {
+            console.error("Gagal memperbarui Like:", error);
+        } else {
+            await refreshLike();
+        }
+
+        footerLike.disabled = false;
+    });
+
+    // Tampilkan jumlah Like saat halaman dibuka
+    await refreshLike();
+}
+
+    initializeLikeSystem();
+
+    console.log("LIKE SYSTEM BERHASIL DIPANGGIL");
     // LOAD COMMENTS
     async function loadComments() {
 
@@ -1230,4 +1355,132 @@ document.addEventListener("DOMContentLoaded", () => {
 
     });
 
+});
+
+
+// ======================================
+// HOME PROFILE CARD - MULTI LANGUAGE NAME
+// ======================================
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    const nameElement = document.getElementById("profile-typing-name");
+
+    if (!nameElement) return;
+
+    const names = [
+        {
+            text: "Alman Maulana Nurdin",
+            lang: "id"
+        },
+        {
+            text: "アルマン・マウラナ・ヌルディン",
+            lang: "ja"
+        },
+        {
+            text: "ألمان مولانا نور الدين",
+            lang: "ar"
+        }
+    ];
+
+    let nameIndex = 0;
+    let charIndex = 0;
+    let isDeleting = false;
+
+    const typingSpeed = 100;
+    const deletingSpeed = 55;
+    const pauseAfterTyping = 5000;
+    const pauseBeforeTyping = 500;
+
+    function typeName() {
+
+        const currentName = names[nameIndex];
+
+        nameElement.setAttribute("lang", currentName.lang);
+        nameElement.setAttribute(
+            "dir",
+            currentName.lang === "ar" ? "rtl" : "ltr"
+        );
+
+        if (!isDeleting) {
+
+            nameElement.textContent =
+                currentName.text.substring(0, charIndex + 1);
+
+            charIndex++;
+
+            if (charIndex === currentName.text.length) {
+
+                isDeleting = true;
+
+                setTimeout(typeName, pauseAfterTyping);
+                return;
+            }
+
+            setTimeout(typeName, typingSpeed);
+
+        } else {
+
+            nameElement.textContent =
+                currentName.text.substring(0, charIndex - 1);
+
+            charIndex--;
+
+            if (charIndex === 0) {
+
+                isDeleting = false;
+
+                nameIndex = (nameIndex + 1) % names.length;
+
+                setTimeout(typeName, pauseBeforeTyping);
+                return;
+            }
+
+            setTimeout(typeName, deletingSpeed);
+        }
+    }
+
+    typeName();
+
+});
+
+// =================================
+// LOADING SCREEN
+// =================================
+
+document.addEventListener("DOMContentLoaded", () => {
+    const screen = document.getElementById("loading-screen");
+    const percentage = document.getElementById("loading-percentage");
+    const progress = document.getElementById("loading-progress");
+
+    if (!screen || !percentage || !progress) return;
+
+    let value = 0;
+    const duration = 2500;
+    const start = performance.now();
+
+    function animateLoading(now) {
+        const elapsed = now - start;
+
+        value = Math.min(100, Math.floor((elapsed / duration) * 100));
+
+        percentage.textContent =
+            `${String(value).padStart(3, "0")}%`;
+
+        progress.style.width = `${value}%`;
+
+        if (value < 100) {
+            requestAnimationFrame(animateLoading);
+        } else {
+            setTimeout(() => {
+                screen.classList.add("hide");
+
+                setTimeout(() => {
+                    screen.remove();
+                }, 700);
+            }, 300);
+        }
+    }
+
+    requestAnimationFrame(animateLoading);
 });
