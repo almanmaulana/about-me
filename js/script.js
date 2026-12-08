@@ -1082,72 +1082,364 @@ async function initializeLikeSystem() {
     initializeLikeSystem();
 
     console.log("LIKE SYSTEM BERHASIL DIPANGGIL");
-    // LOAD COMMENTS
-    async function loadComments() {
+ 
+// LOAD COMMENTS
+async function loadComments() {
 
-        commentList.textContent = "Memuat komentar...";
+    commentList.textContent = "Memuat komentar...";
 
-        const { data, error } = await supabaseClient
-            .from("comments")
-            .select("*")
-            .order("created_at", { ascending: false });
+    // AMBIL SEMUA KOMENTAR
+    const { data: comments, error } = await supabaseClient
+        .from("comments")
+        .select("*")
+        .order("created_at", { ascending: false });
 
-        if (error) {
-            console.error("Gagal mengambil komentar:", error);
-            commentList.textContent = "Komentar gagal dimuat.";
-            return;
-        }
-
-        commentList.replaceChildren();
-        commentCount.textContent = data.length;
-
-        if (data.length === 0) {
-            commentList.classList.add("comment-empty-state");
-            commentList.textContent = "komentarnya dong 😁";
-            return;
-        }
-
-        commentList.classList.remove("comment-empty-state");
-
-        data.forEach((item) => {
-
-            const commentItem = document.createElement("div");
-            commentItem.className = "comment-item";
-
-            const commentBody = document.createElement("div");
-            commentBody.className = "comment-body";
-
-            const commentMeta = document.createElement("div");
-            commentMeta.className = "comment-meta";
-
-            const name = document.createElement("strong");
-            name.textContent = item.name;
-
-            const time = document.createElement("time");
-            time.textContent = new Date(item.created_at).toLocaleString("id-ID", {
-                dateStyle: "medium",
-                timeStyle: "short"
-            });
-
-            const message = document.createElement("p");
-            message.textContent = item.comment;
-
-            commentMeta.append(name, time);
-            commentBody.append(commentMeta, message);
-            commentItem.append(commentBody);
-
-            commentList.append(commentItem);
-
-        });
-
+    if (error) {
+        console.error("Gagal mengambil komentar:", error);
+        commentList.textContent = "Komentar gagal dimuat.";
+        return;
     }
 
-   
-    // SUBMIT COMMENT
+    // AMBIL DATA LIKE
+    const { data: likes, error: likesError } = await supabaseClient
+        .from("comment_likes")
+        .select("comment_id, user_id");
+
+    if (likesError) {
+        console.error("Gagal mengambil Like komentar:", likesError);
+        commentList.textContent = "Data Like gagal dimuat.";
+        return;
+    }
+
+    // AMBIL ID PENGGUNA SAAT INI
+    const { data: sessionData } = await supabaseClient.auth.getSession();
+    const currentUserId = sessionData.session?.user?.id;
+
+    // HITUNG JUMLAH LIKE SETIAP KOMENTAR
+    const likeCounts = {};
+    const likedComments = new Set();
+
+    likes.forEach((like) => {
+        likeCounts[like.comment_id] =
+            (likeCounts[like.comment_id] || 0) + 1;
+
+        if (like.user_id === currentUserId) {
+            likedComments.add(like.comment_id);
+        }
+    });
+
+    commentList.replaceChildren();
+    commentCount.textContent = comments.length;
+
+    if (comments.length === 0) {
+        commentList.classList.add("comment-empty-state");
+        commentList.textContent = "komentarnya dong 😁";
+        return;
+    }
+
+    commentList.classList.remove("comment-empty-state");
+
+    // KELOMPOKKAN KOMENTAR DAN BALASANNYA
+    const commentMap = new Map();
+
+    comments.forEach((item) => {
+        commentMap.set(item.id, {
+            ...item,
+            replies: []
+        });
+    });
+
+    const rootComments = [];
+
+    commentMap.forEach((item) => {
+        if (item.parent_id && commentMap.has(item.parent_id)) {
+            commentMap.get(item.parent_id).replies.push(item);
+        } else {
+            rootComments.push(item);
+        }
+    });
+
+    // FUNGSI MEMBUAT KOMENTAR SECARA BERTINGKAT
+    function renderComment(item) {
+
+        const thread = document.createElement("div");
+        thread.className = "comment-thread";
+        thread.dataset.commentId = item.id;
+
+        const commentItem = document.createElement("div");
+        commentItem.className = "comment-item";
+
+        const commentBody = document.createElement("div");
+        commentBody.className = "comment-body";
+
+        const commentMeta = document.createElement("div");
+        commentMeta.className = "comment-meta";
+
+        const name = document.createElement("strong");
+        name.textContent = item.name;
+
+        const time = document.createElement("time");
+        time.textContent = new Date(item.created_at).toLocaleString("id-ID", {
+            dateStyle: "medium",
+            timeStyle: "short"
+        });
+
+        const message = document.createElement("p");
+        message.textContent = item.comment;
+
+        commentMeta.append(name, time);
+        commentBody.append(commentMeta, message);
+
+        // TOMBOL LIKE DAN BALAS
+        const actions = document.createElement("div");
+        actions.className = "comment-actions";
+
+        const likeButton = document.createElement("button");
+        likeButton.type = "button";
+        likeButton.className = "comment-action-btn comment-like-btn";
+        likeButton.dataset.action = "like";
+        likeButton.dataset.commentId = item.id;
+
+        const isLiked = likedComments.has(item.id);
+
+        likeButton.classList.toggle("is-liked", isLiked);
+        likeButton.textContent =
+            `${isLiked ? "♥" : "♡"} ${likeCounts[item.id] || 0}`;
+
+        const replyButton = document.createElement("button");
+        replyButton.type = "button";
+        replyButton.className = "comment-action-btn";
+        replyButton.dataset.action = "reply";
+        replyButton.dataset.commentId = item.id;
+        replyButton.textContent = "Balas";
+
+        actions.append(likeButton, replyButton);
+        commentBody.append(actions);
+        commentItem.append(commentBody);
+        thread.append(commentItem);
+
+        // AREA BALASAN
+        if (item.replies.length > 0) {
+
+            const replyToggle = document.createElement("button");
+            replyToggle.type = "button";
+            replyToggle.className =
+                "comment-action-btn comment-reply-toggle";
+            replyToggle.dataset.action = "toggle-replies";
+            replyToggle.dataset.commentId = item.id;
+            replyToggle.textContent =
+                `Lihat ${item.replies.length} balasan`;
+
+            const repliesContainer = document.createElement("div");
+            repliesContainer.className = "comment-replies";
+            repliesContainer.hidden = true;
+
+            item.replies.forEach((reply) => {
+                repliesContainer.append(renderComment(reply));
+            });
+
+            thread.append(replyToggle, repliesContainer);
+        }
+
+        return thread;
+    }
+
+    // TAMPILKAN KOMENTAR UTAMA
+    rootComments.forEach((item) => {
+        commentList.append(renderComment(item));
+    });
+}
+
+// =========================================
+// COMMENT LIKE, REPLY & REPLY TOGGLE
+// =========================================
+
+// AMBIL USER ANONIM
+async function getCommentUser() {
+    const { data: sessionData, error: sessionError } =
+        await supabaseClient.auth.getSession();
+
+    if (sessionError) {
+        console.error("Gagal mengambil sesi:", sessionError);
+        return null;
+    }
+
+    let user = sessionData.session?.user;
+
+    if (!user) {
+        const { data, error } =
+            await supabaseClient.auth.signInAnonymously();
+
+        if (error) {
+            console.error("Login anonim gagal:", error);
+            return null;
+        }
+
+        user = data.user;
+    }
+
+    return user;
+}
+
+
+// EVENT KLIK TOMBOL KOMENTAR
+commentList.addEventListener("click", async (event) => {
+
+    const button = event.target.closest("[data-action]");
+    if (!button) return;
+
+    const action = button.dataset.action;
+    const commentId = button.dataset.commentId;
+
+    // LIKE / UNLIKE
+    if (action === "like") {
+
+        button.disabled = true;
+
+        try {
+            const user = await getCommentUser();
+            if (!user) return;
+
+            const { data: existingLike, error: checkError } =
+                await supabaseClient
+                    .from("comment_likes")
+                    .select("id")
+                    .eq("comment_id", commentId)
+                    .eq("user_id", user.id)
+                    .maybeSingle();
+
+            if (checkError) throw checkError;
+
+            let result;
+
+            if (existingLike) {
+                result = await supabaseClient
+                    .from("comment_likes")
+                    .delete()
+                    .eq("id", existingLike.id);
+            } else {
+                result = await supabaseClient
+                    .from("comment_likes")
+                    .insert({
+                        comment_id: commentId,
+                        user_id: user.id
+                    });
+            }
+
+            if (result.error) throw result.error;
+
+            await loadComments();
+
+        } catch (error) {
+            console.error("Gagal memperbarui Like komentar:", error);
+            alert("Like gagal diperbarui. Coba lagi.");
+        } finally {
+            button.disabled = false;
+        }
+    }
+
+    // BUKA FORM BALAS
+    if (action === "reply") {
+
+        const thread = button.closest(".comment-thread");
+        let replyForm = thread.querySelector(".reply-form");
+
+        if (replyForm) {
+            replyForm.hidden = !replyForm.hidden;
+            return;
+        }
+
+        replyForm = document.createElement("form");
+        replyForm.className = "reply-form";
+
+        const nameInput = document.createElement("input");
+        nameInput.type = "text";
+        nameInput.name = "name";
+        nameInput.placeholder = "Nama kamu";
+        nameInput.maxLength = 50;
+        nameInput.required = true;
+
+        const commentInput = document.createElement("textarea");
+        commentInput.name = "comment";
+        commentInput.placeholder = "Tulis balasan...";
+        commentInput.maxLength = 1000;
+        commentInput.required = true;
+
+        const submitButton = document.createElement("button");
+        submitButton.type = "submit";
+        submitButton.textContent = "Kirim Balasan";
+
+        replyForm.append(nameInput, commentInput, submitButton);
+        thread.append(replyForm);
+
+        commentInput.focus();
+    }
+
+    // BUKA / TUTUP BALASAN
+    if (action === "toggle-replies") {
+
+        const thread = button.closest(".comment-thread");
+        const replies = thread.querySelector(".comment-replies");
+
+        replies.hidden = !replies.hidden;
+
+        button.textContent = replies.hidden
+            ? `Lihat ${replies.children.length} balasan`
+            : "Sembunyikan balasan";
+    }
+
+});
+
+// KIRIM BALASAN
+commentList.addEventListener("submit", async (event) => {
+
+    const replyForm = event.target.closest(".reply-form");
+    if (!replyForm) return;
+
+    event.preventDefault();
+
+    const thread = replyForm.closest(".comment-thread");
+    const parentId = thread.dataset.commentId;
+
+    const name = replyForm.elements.name.value.trim();
+    const comment = replyForm.elements.comment.value.trim();
+
+    if (!name || !comment) return;
+
+    const submitButton = replyForm.querySelector("button");
+    submitButton.disabled = true;
+    submitButton.textContent = "Mengirim...";
+
+    try {
+
+        const { error } = await supabaseClient
+            .from("comments")
+            .insert([{
+                name,
+                comment,
+                parent_id: Number(parentId)
+            }]);
+
+        if (error) throw error;
+
+        await loadComments();
+
+    } catch (error) {
+
+        console.error("Gagal mengirim balasan:", error);
+        alert("Balasan gagal dikirim. Coba lagi.");
+
+        submitButton.disabled = false;
+        submitButton.textContent = "Kirim Balasan";
+    }
+
+});
+
+
+    // SUBMIT KOMENTAR UTAMA
     let isSubmitting = false;
 
     commentForm.addEventListener("submit", async (event) => {
-
         event.preventDefault();
 
         // Mencegah pengiriman berulang

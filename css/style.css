@@ -3359,6 +3359,128 @@ h6 {
     line-height: 1.6;
 }
 
+
+/* =========================================
+   COMMENT ACTIONS - LIKE & REPLY
+========================================= */
+
+.comment-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-top: 9px;
+}
+
+.comment-action-btn {
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: #8390a7;
+    font-size: 10px;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.comment-action-btn:hover {
+    color: #8b9ab5;
+}
+
+.comment-like-btn.is-liked {
+    color: #ff647c;
+}
+
+.comment-like-btn:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
+
+/* =========================================
+   NESTED REPLIES
+========================================= */
+
+.comment-replies {
+    margin: 13px 0 0 15px;
+    padding-left: 13px;
+    border-left: 1px solid rgba(139, 154, 181, 0.25);
+}
+
+.comment-replies[hidden] {
+    display: none;
+}
+
+.comment-reply-toggle {
+    margin-top: 10px;
+    color: #8b9ab5;
+    font-size: 10px;
+}
+
+/* =========================================
+   REPLY FORM
+========================================= */
+
+.reply-form {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.reply-form input,
+.reply-form textarea {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid rgba(139, 154, 181, 0.25);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.03);
+    color: #e6ebf5;
+    font: inherit;
+    font-size: 10px;
+    outline: none;
+}
+
+.reply-form textarea {
+    min-height: 65px;
+    resize: vertical;
+}
+
+.reply-form input:focus,
+.reply-form textarea:focus {
+    border-color: #8b9ab5;
+}
+
+.reply-form button {
+    align-self: flex-start;
+    padding: 7px 12px;
+    border: none;
+    border-radius: 6px;
+    background: linear-gradient(145deg, #8b9ab5, #596983);
+    color: #fff;
+    font-size: 10px;
+    cursor: pointer;
+}
+
+.reply-form button:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
+
+/* =========================================
+   RESPONSIVE REPLIES
+========================================= */
+
+@media (max-width: 480px) {
+    .comment-replies {
+        margin-left: 8px;
+        padding-left: 9px;
+    }
+
+    .comment-meta {
+        flex-wrap: wrap;
+        gap: 4px 10px;
+    }
+}
+
+
 /* LIGHT MODE */
 
 [data-theme="light"] .contact-card {
